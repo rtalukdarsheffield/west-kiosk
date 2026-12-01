@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Visiting times 8am to 8pm">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e8f3fb"/>
+      <stop offset="100%" stop-color="#f7fbfe"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f0f7fc"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="420" rx="28" fill="url(#bg)"/>
+  <circle cx="560" cy="48" r="70" fill="#005eb8" opacity="0.06"/>
+  <circle cx="70" cy="370" r="90" fill="#005eb8" opacity="0.05"/>
+
+  <g transform="translate(320 210)">
+    <circle r="148" fill="#d7e8f6"/>
+    <circle r="134" fill="url(#face)" stroke="#005eb8" stroke-width="10"/>
+    <circle r="120" fill="none" stroke="#b7d4ea" stroke-width="2"/>
+
+    <g stroke="#005eb8" stroke-linecap="round">
+      <line x1="0" y1="-108" x2="0" y2="-90" stroke-width="7"/>
+      <line x1="108" y1="0" x2="90" y2="0" stroke-width="7"/>
+      <line x1="0" y1="108" x2="0" y2="90" stroke-width="7"/>
+      <line x1="-108" y1="0" x2="-90" y2="0" stroke-width="7"/>
+      <line x1="76" y1="-76" x2="64" y2="-64" stroke-width="5"/>
+      <line x1="76" y1="76" x2="64" y2="64" stroke-width="5"/>
+      <line x1="-76" y1="76" x2="-64" y2="64" stroke-width="5"/>
+      <line x1="-76" y1="-76" x2="-64" y2="-64" stroke-width="5"/>
+    </g>
+
+    <line x1="0" y1="0" x2="-58" y2="34" stroke="#003087" stroke-width="12" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="0" y2="-80" stroke="#005eb8" stroke-width="8" stroke-linecap="round"/>
+    <circle r="12" fill="#003087"/>
+    <circle r="5" fill="#ffffff"/>
+  </g>
+</svg>
