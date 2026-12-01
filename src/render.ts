@@ -185,10 +185,10 @@ export function renderWelcome(): string {
   <div class="welcome-screen">
     <header class="welcome-top">
       <div class="welcome-qr-card">
-        <img class="welcome-qr" src="media/qr-friends-family.png" alt="Friends and Family Test QR code" />
+        <img class="welcome-qr" src="media/qr-friends-family.png?v=fft" alt="Friends and Family Test QR code" />
         <div class="welcome-qr-copy">
-          <p class="welcome-qr-title">Share your feedback</p>
-          <p class="welcome-qr-text">Scan with your phone to tell us about your experience on the Decisions Unit.</p>
+          <p class="welcome-qr-title">Friends and Family Test</p>
+          <p class="welcome-qr-text">Scan with your phone to complete the Friends and Family Test for the Decisions Unit.</p>
         </div>
       </div>
       <div class="welcome-logos">

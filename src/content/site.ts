@@ -8,7 +8,7 @@ import {
 import type { SiteContent } from './types'
 
 export const site: SiteContent = {
-  version: 'December 2025',
+  version: 'December 2025 · FFT',
   brand: 'W.E.S.T.',
   tagline: 'Ward Electronic Service-User Terminal',
   homeIntro:
