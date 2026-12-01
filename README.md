@@ -18,9 +18,9 @@ Open the URL Vite prints (usually `http://localhost:5173`).
 
 ## Host on GitHub Pages (no Mac left on)
 
-Live site: **https://matt1862000.github.io/west-kiosk/**
+Live site: **https://rtalukdarsheffield.github.io/west-kiosk/**
 
-Repo: https://github.com/matt1862000/west-kiosk
+Repo: https://github.com/rtalukdarsheffield/west-kiosk
 
 **iPad kiosk:** open that URL → Share → Add to Home Screen → Guided Access.
 
