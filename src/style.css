@@ -589,12 +589,24 @@ button {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  max-width: min(420px, 46vw);
+  max-width: min(460px, 50vw);
   padding: 0.65rem 0.9rem 0.65rem 0.65rem;
   background: #fff;
   border: 1px solid rgba(21, 32, 43, 0.1);
   border-radius: 16px;
   box-shadow: 0 8px 22px rgba(21, 32, 43, 0.07);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.welcome-qr-card:active {
+  transform: scale(0.985);
+  border-color: rgba(0, 94, 184, 0.35);
+  box-shadow: 0 4px 14px rgba(21, 32, 43, 0.1);
 }
 
 .welcome-qr {

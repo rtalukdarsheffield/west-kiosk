@@ -200,13 +200,13 @@ export function renderWelcome(): string {
   return `
   <div class="welcome-screen">
     <header class="welcome-top">
-      <div class="welcome-qr-card">
+      <button type="button" class="welcome-qr-card" data-nav="care/feedback" aria-label="Open Friends and Family Test feedback page">
         <img class="welcome-qr" src="media/qr-friends-family.png?v=fft" alt="Friends and Family Test QR code" />
         <div class="welcome-qr-copy">
           <p class="welcome-qr-title">Friends and Family Test</p>
-          <p class="welcome-qr-text">Scan with your phone to complete the Friends and Family Test for the Decisions Unit.</p>
+          <p class="welcome-qr-text">Scan with your phone, or tap here to complete the Friends and Family Test on this screen.</p>
         </div>
-      </div>
+      </button>
       <div class="welcome-logos">
         <img class="welcome-trust" src="media/nhs-trust-logo.png" alt="NHS Foundation Trust" />
         <img class="welcome-flourish" src="media/image4.png" alt="Improving lives" />
