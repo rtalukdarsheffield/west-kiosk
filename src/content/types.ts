@@ -23,6 +23,14 @@ export type PageBlock =
   | { type: 'tiles'; items: { id: string; title: string; subtitle?: string; icon?: string }[] }
   | { type: 'prohibited'; items: { label: string; icon: string }[] }
   | { type: 'medSearch'; drugs: string[] }
+  | {
+      type: 'embed'
+      src: string
+      title: string
+      /** Covers the bottom of the iframe so footer links (e.g. Powered by Qualtrics) can't be tapped */
+      coverBottomPx?: number
+      minHeightPx?: number
+    }
 
 export interface Page {
   id: string

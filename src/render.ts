@@ -85,6 +85,22 @@ function renderBlock(block: PageBlock): string {
           </ul>
           <p class="med-hint" data-med-hint hidden></p>
         </div>`
+    case 'embed': {
+      const cover = block.coverBottomPx ?? 56
+      const minHeight = block.minHeightPx ?? 640
+      return `
+        <div class="embed-frame" style="--embed-min-height: ${minHeight}px; --embed-cover: ${cover}px">
+          <iframe
+            class="embed-frame-iframe"
+            src="${esc(block.src)}"
+            title="${esc(block.title)}"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allow="fullscreen"
+          ></iframe>
+          <div class="embed-frame-cover" aria-hidden="true"></div>
+        </div>`
+    }
     default:
       return ''
   }

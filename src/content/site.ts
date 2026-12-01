@@ -273,7 +273,22 @@ export const site: SiteContent = {
         },
         {
           type: 'paragraph',
-          text: 'You can share feedback through Care Opinion or the Friends and Family Test (FFT). Both are open to service users and carers, quick to complete, and anonymous. Ask a member of staff for a paper form, or scan a QR code below.',
+          text: 'You can share feedback through Care Opinion or the Friends and Family Test (FFT). Both are open to service users and carers, quick to complete, and anonymous. Complete the Friends and Family Test below on this screen, ask a member of staff for a paper form, or scan a QR code.',
+        },
+        {
+          type: 'heading',
+          text: 'Friends and Family Test',
+        },
+        {
+          type: 'embed',
+          src: 'https://singuser6e62561b.fra1.qualtrics.com/jfe/form/SV_56f511l1IIscwDA',
+          title: 'Friends and Family Test survey',
+          coverBottomPx: 56,
+          minHeightPx: 720,
+        },
+        {
+          type: 'heading',
+          text: 'Or scan a QR code',
         },
         {
           type: 'gallery',
