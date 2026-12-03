@@ -24,7 +24,18 @@ Repo: https://github.com/rtalukdarsheffield/west-kiosk
 
 **iPad kiosk:** open that URL → Share → Add to Home Screen → Guided Access.
 
-To publish updates:
+### Admin dashboard (edit content without Cursor)
+
+**https://rtalukdarsheffield.github.io/west-kiosk/admin/**
+
+1. Create a GitHub personal access token with **Contents: Read and write** on this repo  
+2. Open the admin link, paste the token (kept in browser session storage only)  
+3. Edit home text, pages, staff profiles, or the FFT survey URL  
+4. Click **Save to GitHub** — the live kiosk JSON updates; refresh the iPad  
+
+Content lives in `content/kiosk.json` on the live site (and `public/content/kiosk.json` on `main`).
+
+### Full site rebuild (layout/code changes)
 
 ```bash
 cd west-kiosk
@@ -33,7 +44,7 @@ npm run deploy
 
 That builds `dist/` and pushes it to the `gh-pages` branch. Wait a minute, then refresh the iPad.
 
-> The site is **public** on the internet. Fine for a general ward info board; do not put confidential patient data in the content.
+> The site is **public** on the internet. Fine for a general ward info board; do not put confidential patient data in the content. Do not put secrets in the admin page source.
 
 ## Build for a local ward PC
 

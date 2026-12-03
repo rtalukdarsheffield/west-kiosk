@@ -245,6 +245,25 @@ button {
   color: var(--ink);
 }
 
+.boot-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+  color: var(--ink);
+  background: var(--bg, #eef2f6);
+}
+
+.boot-screen p {
+  margin: 0.35rem 0;
+  font-size: 1.1rem;
+}
+
+.boot-error {
+  color: #8a1f1f;
+}
+
 .content-body {
   display: flex;
   flex-direction: column;

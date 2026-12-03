@@ -1,5 +1,6 @@
 import './fonts/fonts.css'
 import './style.css'
+import { loadContent } from './content/site'
 import { enterFullscreen, startIdleWatch } from './kiosk'
 import { navigate, startRouter } from './router'
 import { bindUI, renderRoute } from './render'
@@ -44,26 +45,36 @@ function startClock(): void {
   clockTimer = window.setInterval(tickClock, 1000)
 }
 
-startRouter((route) => {
-  app.innerHTML = renderRoute(route)
-  showIdleBanner(false)
-  startClock()
-  const main = app.querySelector('#main-content')
-  main?.scrollTo({ top: 0 })
-  window.scrollTo({ top: 0 })
-})
+function boot(): void {
+  startRouter((route) => {
+    app.innerHTML = renderRoute(route)
+    showIdleBanner(false)
+    startClock()
+    const main = app.querySelector('#main-content')
+    main?.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0 })
+  })
 
-startIdleWatch({
-  onIdle: () => navigate('home'),
-  onWarning: () => showIdleBanner(true),
-  onActivity: () => showIdleBanner(false),
-})
+  startIdleWatch({
+    onIdle: () => navigate('home'),
+    onWarning: () => showIdleBanner(true),
+    onActivity: () => showIdleBanner(false),
+  })
 
-// Double-tap brand corner or press F11-style: attempt fullscreen on first intentional tap of home button after load
-document.addEventListener(
-  'pointerdown',
-  () => {
-    enterFullscreen()
-  },
-  { once: true },
-)
+  document.addEventListener(
+    'pointerdown',
+    () => {
+      enterFullscreen()
+    },
+    { once: true },
+  )
+}
+
+app.innerHTML = `<div class="boot-screen"><p>Loading Decisions Unit information…</p></div>`
+
+loadContent()
+  .then(() => boot())
+  .catch((err) => {
+    console.error(err)
+    app.innerHTML = `<div class="boot-screen boot-error"><p>Could not load kiosk content.</p><p>${String(err)}</p></div>`
+  })
