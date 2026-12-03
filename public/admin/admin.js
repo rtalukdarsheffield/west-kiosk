@@ -231,16 +231,10 @@ function renderLogin() {
     <div class="login-wrap">
       <div class="login-card">
         <h1>WEST kiosk admin</h1>
-        <p>Sign in with a GitHub personal access token that can write to <strong>${CONFIG.owner}/${CONFIG.repo}</strong>. The token stays in this browser tab only (session storage) and is never saved into the website files.</p>
         <div class="field">
-          <label for="token">GitHub token</label>
-          <input id="token" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…" />
+          <label for="token">Password</label>
+          <input id="token" type="password" autocomplete="current-password" />
         </div>
-        <ol class="list-plain">
-          <li>GitHub → Settings → Developer settings → Personal access tokens</li>
-          <li>Create a token with <strong>Contents: Read and write</strong> on this repo</li>
-          <li>Paste it here, then load content</li>
-        </ol>
         <div class="actions" style="margin-top:1rem">
           <button type="button" class="btn btn-primary" data-login>Open admin</button>
         </div>
@@ -248,10 +242,10 @@ function renderLogin() {
       </div>
     </div>`
 
-  app.querySelector('[data-login]')?.addEventListener('click', async () => {
+  const submit = async () => {
     const value = app.querySelector('#token')?.value?.trim()
     if (!value) {
-      setStatus('Paste a GitHub token first.', 'err')
+      setStatus('Enter the password.', 'err')
       return
     }
     sessionStorage.setItem(TOKEN_KEY, value)
@@ -260,8 +254,13 @@ function renderLogin() {
       render()
     } catch (err) {
       sessionStorage.removeItem(TOKEN_KEY)
-      setStatus(String(err.message || err), 'err')
+      setStatus('Incorrect password.', 'err')
     }
+  }
+
+  app.querySelector('[data-login]')?.addEventListener('click', submit)
+  app.querySelector('#token')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submit()
   })
 }
 
