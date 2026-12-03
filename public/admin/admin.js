@@ -1,15 +1,16 @@
 const CONFIG = {
   owner: 'rtalukdarsheffield',
   repo: 'west-kiosk',
-  /** Live site content (updates iPad without rebuild) */
   liveBranch: 'gh-pages',
   livePath: 'content/kiosk.json',
-  /** Source copy on main */
   sourceBranch: 'main',
   sourcePath: 'public/content/kiosk.json',
+  liveMediaPrefix: 'media',
+  sourceMediaPrefix: 'public/media',
 }
 
 const TOKEN_KEY = 'west-kiosk-admin-token'
+const STAFF_PAGE_IDS = ['staff/management', 'staff/nurses', 'staff/support', 'staff/admin']
 
 const app = document.getElementById('app')
 
@@ -22,6 +23,8 @@ let sourceSha = null
 let view = 'home'
 /** @type {string | null} */
 let selectedPageId = null
+/** @type {string} */
+let selectedStaffPageId = 'staff/management'
 
 function token() {
   return sessionStorage.getItem(TOKEN_KEY) || ''
@@ -40,42 +43,6 @@ function apiHeaders() {
     Authorization: `Bearer ${token()}`,
     'X-GitHub-Api-Version': '2022-11-28',
   }
-}
-
-async function githubGetFile(branch, path) {
-  const url = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${path}?ref=${encodeURIComponent(branch)}`
-  const res = await fetch(url, { headers: apiHeaders() })
-  if (!res.ok) {
-    const body = await res.text()
-    throw new Error(`GitHub GET ${path} failed (${res.status}): ${body}`)
-  }
-  const data = await res.json()
-  const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))))
-  return { sha: data.sha, json: JSON.parse(decoded) }
-}
-
-async function githubPutFile(branch, path, sha, json, message) {
-  const body = JSON.stringify(json, null, 2) + '\n'
-  const encoded = btoa(unescape(encodeURIComponent(body)))
-  const url = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${path}`
-  const res = await fetch(url, {
-    method: 'PUT',
-    headers: {
-      ...apiHeaders(),
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      message,
-      content: encoded,
-      sha,
-      branch,
-    }),
-  })
-  if (!res.ok) {
-    const err = await res.text()
-    throw new Error(`GitHub PUT ${path} failed (${res.status}): ${err}`)
-  }
-  return res.json()
 }
 
 function pages() {
@@ -98,6 +65,165 @@ function embedBlocks(page) {
   return (page.blocks || [])
     .map((block, index) => ({ block, index }))
     .filter(({ block }) => block.type === 'embed')
+}
+
+function ensureProfilesBlock(page) {
+  let entry = profileBlocks(page)[0]
+  if (entry) {
+    if (entry.block.type === 'profile') {
+      page.blocks[entry.index] = {
+        type: 'profiles',
+        people: [
+          {
+            name: entry.block.name,
+            role: entry.block.role,
+            photo: entry.block.photo,
+            details: entry.block.details || [],
+          },
+        ],
+      }
+      entry = { block: page.blocks[entry.index], index: entry.index }
+    }
+    if (!Array.isArray(entry.block.people)) entry.block.people = []
+    return entry
+  }
+  page.blocks = page.blocks || []
+  page.blocks.push({ type: 'profiles', people: [] })
+  const index = page.blocks.length - 1
+  return { block: page.blocks[index], index }
+}
+
+function staffPeople(page) {
+  const entry = ensureProfilesBlock(page)
+  return entry.block.people
+}
+
+function mediaUrl(path) {
+  if (!path) return ''
+  const clean = String(path).replace(/^\.\//, '')
+  return `../${clean}?v=${Date.now()}`
+}
+
+async function githubGetFile(branch, path) {
+  const url = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${path}?ref=${encodeURIComponent(branch)}`
+  const res = await fetch(url, { headers: apiHeaders() })
+  if (!res.ok) {
+    const body = await res.text()
+    throw new Error(`GitHub GET ${path} failed (${res.status}): ${body}`)
+  }
+  const data = await res.json()
+  const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))))
+  return { sha: data.sha, json: JSON.parse(decoded) }
+}
+
+async function githubGetRawMeta(branch, path) {
+  const url = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${path}?ref=${encodeURIComponent(branch)}`
+  const res = await fetch(url, { headers: apiHeaders() })
+  if (res.status === 404) return null
+  if (!res.ok) {
+    const body = await res.text()
+    throw new Error(`GitHub GET ${path} failed (${res.status}): ${body}`)
+  }
+  return res.json()
+}
+
+async function githubPutFile(branch, path, sha, json, message) {
+  const body = JSON.stringify(json, null, 2) + '\n'
+  const encoded = btoa(unescape(encodeURIComponent(body)))
+  return githubPutRaw(branch, path, sha, encoded, message)
+}
+
+async function githubPutRaw(branch, path, sha, base64Content, message) {
+  const url = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${path}`
+  const payload = {
+    message,
+    content: base64Content,
+    branch,
+  }
+  if (sha) payload.sha = sha
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      ...apiHeaders(),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) {
+    const err = await res.text()
+    throw new Error(`GitHub PUT ${path} failed (${res.status}): ${err}`)
+  }
+  return res.json()
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer)
+  let binary = ''
+  const chunk = 0x8000
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
+  }
+  return btoa(binary)
+}
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error || new Error('Could not read file'))
+    reader.readAsDataURL(file)
+  })
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error('Could not load image'))
+    img.src = src
+  })
+}
+
+async function compressImageFile(file, maxSize = 900) {
+  const dataUrl = await readFileAsDataURL(file)
+  const img = await loadImage(dataUrl)
+  const scale = Math.min(1, maxSize / Math.max(img.width, img.height))
+  const width = Math.max(1, Math.round(img.width * scale))
+  const height = Math.max(1, Math.round(img.height * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas not available')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, width, height)
+  ctx.drawImage(img, 0, 0, width, height)
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86))
+  if (!blob) throw new Error('Could not compress image')
+  const buffer = await blob.arrayBuffer()
+  return {
+    base64: arrayBufferToBase64(buffer),
+    filename: `staff-${Date.now()}.jpg`,
+  }
+}
+
+async function uploadStaffPhoto(file) {
+  const { base64, filename } = await compressImageFile(file)
+  const message = `Upload staff photo ${filename} via admin`
+  const livePath = `${CONFIG.liveMediaPrefix}/${filename}`
+  const sourcePath = `${CONFIG.sourceMediaPrefix}/${filename}`
+
+  const liveMeta = await githubGetRawMeta(CONFIG.liveBranch, livePath)
+  await githubPutRaw(CONFIG.liveBranch, livePath, liveMeta?.sha || null, base64, message)
+
+  try {
+    const sourceMeta = await githubGetRawMeta(CONFIG.sourceBranch, sourcePath)
+    await githubPutRaw(CONFIG.sourceBranch, sourcePath, sourceMeta?.sha || null, base64, message)
+  } catch (err) {
+    console.warn('Source media upload failed', err)
+  }
+
+  return `media/${filename}`
 }
 
 function renderLogin() {
@@ -151,6 +277,7 @@ async function loadFromGithub() {
     sourceSha = null
   }
   if (!selectedPageId && pages()[0]) selectedPageId = pages()[0].id
+  if (!STAFF_PAGE_IDS.includes(selectedStaffPageId)) selectedStaffPageId = STAFF_PAGE_IDS[0]
   setStatus('Content loaded.', 'ok')
 }
 
@@ -304,38 +431,7 @@ function renderEditor() {
   }
 
   if (view === 'staff') {
-    const staffPages = pages().filter((p) => profileBlocks(p).length)
-    host.innerHTML = `
-      <h2>Staff profiles</h2>
-      <p class="hint">Edit names, roles, and detail lines. Photo filenames stay the same unless you rename media files in the repo.</p>
-      ${staffPages
-        .map((page) => {
-          return `
-          <div class="block-card">
-            <h3>${esc(page.title)} <small>(${esc(page.id)})</small></h3>
-            ${profileBlocks(page)
-              .map(({ block, index }) => {
-                const people = block.type === 'profile' ? [block] : block.people || []
-                return people
-                  .map(
-                    (person, pi) => `
-                  <div class="person-card">
-                    <h3>${esc(person.name || 'Person')}</h3>
-                    <div class="field"><label>Name</label><input data-person-name="${page.id}::${index}::${pi}" value="${esc(person.name || '')}" /></div>
-                    <div class="field"><label>Role</label><input data-person-role="${page.id}::${index}::${pi}" value="${esc(person.role || '')}" /></div>
-                    <div class="field"><label>Details (one per line: Label | Value)</label>
-                      <textarea data-person-details="${page.id}::${index}::${pi}">${esc(
-                        (person.details || []).map((d) => `${d.label} | ${d.value}`).join('\n'),
-                      )}</textarea>
-                    </div>
-                  </div>`
-                  )
-                  .join('')
-              })
-              .join('')}
-          </div>`
-        })
-        .join('')}`
+    renderStaffEditor(host)
     return
   }
 
@@ -388,6 +484,146 @@ function renderEditor() {
     selectedPageId = e.target.value
     renderEditor()
   })
+}
+
+function renderStaffEditor(host) {
+  const staffPages = STAFF_PAGE_IDS.map((id) => pages().find((p) => p.id === id)).filter(Boolean)
+  if (!staffPages.length) {
+    host.innerHTML = `<h2>Staff profiles</h2><p class="hint">No staff profile pages found.</p>`
+    return
+  }
+  if (!staffPages.some((p) => p.id === selectedStaffPageId)) {
+    selectedStaffPageId = staffPages[0].id
+  }
+  const page = staffPages.find((p) => p.id === selectedStaffPageId)
+  const people = staffPeople(page)
+  const profiles = profileBlocks(page)[0]
+  const blockIndex = profiles.index
+
+  host.innerHTML = `
+    <h2>Staff profiles</h2>
+    <p class="hint">Add, edit, or remove people. Change a photo by choosing a new image, then click <strong>Save to GitHub</strong> so the kiosk picks up the profile text changes.</p>
+    <div class="field">
+      <label>Team</label>
+      <select data-staff-team>
+        ${staffPages
+          .map(
+            (p) =>
+              `<option value="${esc(p.id)}" ${p.id === selectedStaffPageId ? 'selected' : ''}>${esc(p.title)} (${peopleCount(p)} people)</option>`,
+          )
+          .join('')}
+      </select>
+    </div>
+    <div class="actions" style="margin-bottom:1rem">
+      <button type="button" class="btn btn-primary" data-add-person>Add person</button>
+    </div>
+    <div data-staff-list>
+      ${people
+        .map(
+          (person, pi) => `
+        <div class="person-card" data-person-card="${pi}">
+          <div class="person-head">
+            <div class="person-photo-wrap">
+              ${
+                person.photo
+                  ? `<img class="person-photo" src="${esc(mediaUrl(person.photo))}" alt="" />`
+                  : `<div class="person-photo person-photo-empty">No photo</div>`
+              }
+            </div>
+            <div class="person-head-copy">
+              <h3>${esc(person.name || 'New person')}</h3>
+              <p class="hint">${esc(person.role || 'No role set')}</p>
+            </div>
+          </div>
+          <div class="field"><label>Name</label><input data-person-name="${page.id}::${blockIndex}::${pi}" value="${esc(person.name || '')}" /></div>
+          <div class="field"><label>Role</label><input data-person-role="${page.id}::${blockIndex}::${pi}" value="${esc(person.role || '')}" /></div>
+          <div class="field"><label>Details (one per line: Label | Value)</label>
+            <textarea data-person-details="${page.id}::${blockIndex}::${pi}">${esc(
+              (person.details || []).map((d) => `${d.label} | ${d.value}`).join('\n'),
+            )}</textarea>
+          </div>
+          <div class="field">
+            <label>Photo</label>
+            <input type="file" accept="image/*" data-person-photo="${page.id}::${blockIndex}::${pi}" />
+            <p class="hint">JPG/PNG. Image is resized automatically before upload.</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-danger" data-delete-person="${pi}">Delete person</button>
+          </div>
+        </div>`,
+        )
+        .join('') || '<p class="hint">No people in this team yet. Click Add person.</p>'}
+    </div>`
+
+  host.querySelector('[data-staff-team]')?.addEventListener('change', (e) => {
+    readEditorIntoContent()
+    selectedStaffPageId = e.target.value
+    renderEditor()
+  })
+
+  host.querySelector('[data-add-person]')?.addEventListener('click', () => {
+    readEditorIntoContent()
+    const current = pages().find((p) => p.id === selectedStaffPageId)
+    if (!current) return
+    const list = staffPeople(current)
+    list.push({
+      name: 'New staff member',
+      role: current.title || 'Staff',
+      photo: '',
+      details: [
+        { label: 'Likes', value: '' },
+        { label: 'Favourite film', value: '' },
+      ],
+    })
+    renderEditor()
+    setStatus('Added a new person. Fill in details, then Save to GitHub.', 'ok')
+  })
+
+  host.querySelectorAll('[data-delete-person]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const index = Number(btn.getAttribute('data-delete-person'))
+      readEditorIntoContent()
+      const current = pages().find((p) => p.id === selectedStaffPageId)
+      if (!current) return
+      const list = staffPeople(current)
+      const person = list[index]
+      if (!person) return
+      if (!confirm(`Delete ${person.name || 'this person'}?`)) return
+      list.splice(index, 1)
+      renderEditor()
+      setStatus('Person removed locally. Click Save to GitHub to publish.', 'ok')
+    })
+  })
+
+  host.querySelectorAll('[data-person-photo]').forEach((input) => {
+    input.addEventListener('change', async () => {
+      const key = input.getAttribute('data-person-photo')
+      const file = input.files?.[0]
+      if (!key || !file) return
+      readEditorIntoContent()
+      const person = resolvePerson(key)
+      if (!person) return
+      try {
+        setStatus(`Uploading photo for ${person.name || 'staff member'}…`)
+        const path = await uploadStaffPhoto(file)
+        person.photo = path
+        renderEditor()
+        setStatus('Photo uploaded. Click Save to GitHub to update the profile record.', 'ok')
+      } catch (err) {
+        setStatus(String(err.message || err), 'err')
+      } finally {
+        input.value = ''
+      }
+    })
+  })
+}
+
+function peopleCount(page) {
+  try {
+    return staffPeople(page).length
+  } catch {
+    return 0
+  }
 }
 
 function readEditorIntoContent() {

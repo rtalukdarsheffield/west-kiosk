@@ -201,6 +201,44 @@ select {
   font-size: 0.95rem;
 }
 
+.person-head {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+
+.person-head-copy h3 {
+  margin: 0;
+}
+
+.person-head-copy .hint {
+  margin: 0.25rem 0 0;
+}
+
+.person-photo-wrap {
+  flex: 0 0 auto;
+}
+
+.person-photo {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #e8eef5;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 0.4rem;
+}
+
+.person-photo-empty {
+  box-sizing: border-box;
+}
+
 .status {
   min-height: 1.4rem;
   color: var(--muted);

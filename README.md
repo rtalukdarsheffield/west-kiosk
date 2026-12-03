@@ -33,6 +33,8 @@ Repo: https://github.com/rtalukdarsheffield/west-kiosk
 3. Edit home text, pages, staff profiles, or the FFT survey URL  
 4. Click **Save to GitHub** — the live kiosk JSON updates; refresh the iPad  
 
+**Staff profiles:** choose a team, then add / edit / delete people. To change a photo, pick an image file (it uploads automatically); then click **Save to GitHub** so the profile points at the new picture.
+
 Content lives in `content/kiosk.json` on the live site (and `public/content/kiosk.json` on `main`).
 
 ### Full site rebuild (layout/code changes)
